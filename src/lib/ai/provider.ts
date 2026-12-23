@@ -137,7 +137,7 @@ export class GeminiAIProvider implements AIProvider {
   private apiKey: string;
 
   constructor(apiKey?: string) {
-    this.apiKey = apiKey || process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || '';
+    this.apiKey = apiKey || process.env.GEMINI_API_KEY || '';
   }
 
   isAvailable(): boolean {
@@ -145,7 +145,7 @@ export class GeminiAIProvider implements AIProvider {
   }
 
   public static async generateText(prompt: string): Promise<string> {
-    const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || '';
+    const apiKey = process.env.GEMINI_API_KEY || '';
     if (!apiKey) {
       throw new Error('Gemini API key is not configured');
     }
@@ -157,6 +157,9 @@ export class GeminiAIProvider implements AIProvider {
 
   async extractProductInfo(request: ExtractionRequest): Promise<ExtractionResult> {
     if (!this.isAvailable()) {
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('Gemini API key is not configured');
+      }
       return new MockAIProvider().extractProductInfo(request);
     }
 
@@ -270,6 +273,9 @@ Return a valid JSON object with the following fields:
         success: true
       };
     } catch (err: any) {
+      if (process.env.NODE_ENV === 'production') {
+        throw err;
+      }
       console.warn('Gemini extraction failed, using fallback mock provider:', err.message);
       return new MockAIProvider().extractProductInfo(request);
     }

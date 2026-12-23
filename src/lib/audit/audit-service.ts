@@ -33,15 +33,17 @@ export class AuditTrailService {
     fieldKey: string | undefined,
     previousValue: string | undefined,
     newValue: string | undefined,
-    reason: string
+    reason: string,
+    stewardName = 'Data Steward Operations',
+    stewardId = 'steward-01'
   ): AuditEvent {
     const event: AuditEvent = {
       id: `audit-${Date.now()}`,
       productId: product.id,
       productSku: product.sku,
       productName: product.name,
-      stewardId: 'steward-01',
-      stewardName: 'Data Steward Operations',
+      stewardId,
+      stewardName,
       action,
       fieldKey,
       previousValue,

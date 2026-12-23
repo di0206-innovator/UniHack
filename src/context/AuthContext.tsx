@@ -6,7 +6,7 @@ import { supabase, signInWithGoogleOAuth, signOutSupabase, isSupabaseConfigured 
 
 interface AuthContextType extends AuthState {
   login: (email: string, password?: string) => Promise<void>;
-  signup: (name: string, email: string, organization: string) => Promise<void>;
+  signup: (name: string, email: string, organization: string, password?: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   logout: () => void;
   updateProfile: (updatedData: Partial<User>) => void;
@@ -34,7 +34,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     id: suUser.id,
     name: suUser.user_metadata?.full_name || suUser.user_metadata?.name || suUser.email?.split('@')[0] || 'Authenticated User',
     email: suUser.email || '',
-    role: 'admin',
+    role: (suUser.user_metadata?.role as User['role']) || 'steward',
     organization: suUser.user_metadata?.organization || 'Enterprise Workspace',
     avatarUrl: suUser.user_metadata?.avatar_url || suUser.user_metadata?.picture
   });
@@ -99,104 +99,83 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = async (email: string, password?: string) => {
     setIsLoading(true);
+    try {
+      if (!isSupabaseConfigured || !supabase) {
+        throw new Error('Authentication service is not configured. Please check Supabase environment variables.');
+      }
+      if (!password) {
+        throw new Error('Password is required to sign in.');
+      }
 
-    if (isSupabaseConfigured && supabase && password) {
-      // Try real Supabase email/password auth
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
       if (error) {
-        // If user doesn't exist, try signup
-        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-          email,
-          password,
-        });
+        throw new Error(error.message);
+      }
 
-        if (signUpError) {
-          console.warn('Supabase auth error, falling back to demo login:', signUpError.message);
-          // Fallback to demo login
-          const newUser: User = {
-            id: `usr-${Date.now()}`,
-            name: email.split('@')[0].replace('.', ' ').toUpperCase(),
-            email,
-            role: 'steward',
-            organization: 'Enterprise Catalog Division'
-          };
-          setUser(newUser);
-          setIsAuthenticated(true);
-        } else if (signUpData.user) {
-          setUser(mapSupabaseUser(signUpData.user));
-          setIsAuthenticated(true);
-        }
-      } else if (data.user) {
+      if (data.user) {
         setUser(mapSupabaseUser(data.user));
         setIsAuthenticated(true);
+        setShowAuthModal(false);
       }
-    } else {
-      // Demo/fallback login without Supabase
-      await new Promise(r => setTimeout(r, 400));
-      const newUser: User = {
-        id: `usr-${Date.now()}`,
-        name: email.split('@')[0].replace('.', ' ').toUpperCase(),
-        email,
-        role: 'steward',
-        organization: 'Enterprise Catalog Division'
-      };
-      setUser(newUser);
-      setIsAuthenticated(true);
+    } finally {
+      setIsLoading(false);
     }
-
-    setIsLoading(false);
-    setShowAuthModal(false);
   };
 
-  const signup = async (name: string, email: string, organization: string) => {
+  const signup = async (name: string, email: string, organization: string, password?: string) => {
     setIsLoading(true);
+    try {
+      if (!isSupabaseConfigured || !supabase) {
+        throw new Error('Authentication service is not configured. Please check Supabase environment variables.');
+      }
+      if (!password) {
+        throw new Error('Password is required to create an account.');
+      }
 
-    if (isSupabaseConfigured && supabase) {
-      // Supabase signup - but we don't have password in this flow, so use demo
-      await new Promise(r => setTimeout(r, 400));
-    } else {
-      await new Promise(r => setTimeout(r, 400));
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: name,
+            organization: organization || 'Enterprise Catalog Systems',
+            role: 'steward',
+          },
+        },
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      if (data.user) {
+        setUser(mapSupabaseUser(data.user));
+        setIsAuthenticated(true);
+        setShowAuthModal(false);
+      }
+    } finally {
+      setIsLoading(false);
     }
-
-    const newUser: User = {
-      id: `usr-${Date.now()}`,
-      name,
-      email,
-      role: 'admin',
-      organization: organization || 'Enterprise Catalog Systems'
-    };
-    setUser(newUser);
-    setIsAuthenticated(true);
-    setIsLoading(false);
-    setShowAuthModal(false);
   };
 
   const signInWithGoogle = async () => {
     setIsLoading(true);
     try {
+      if (!isSupabaseConfigured || !supabase) {
+        throw new Error('Authentication service is not configured. Please check Supabase environment variables.');
+      }
       const { error } = await signInWithGoogleOAuth();
       if (error) {
-        console.warn('Google OAuth error:', error.message);
-        // If Supabase isn't configured, fallback to demo
-        if (!isSupabaseConfigured) {
-          await login('demo.user@gmail.com');
-        }
+        throw new Error(error.message);
       }
-      // If successful, the OAuth redirect will handle setting the user
-      // via the onAuthStateChange listener above
+      // On success, the OAuth redirect handles setting the user via onAuthStateChange
     } catch (e) {
-      console.error('Google sign-in failed:', e);
-      if (!isSupabaseConfigured) {
-        await login('demo.user@gmail.com');
-      }
-    }
-    // Don't set isLoading false here for OAuth - the redirect will handle it
-    if (!isSupabaseConfigured) {
       setIsLoading(false);
+      throw e;
     }
   };
 

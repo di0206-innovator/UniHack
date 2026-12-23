@@ -134,16 +134,25 @@ export class WorkflowOrchestrator {
     notifyStep('commerce', 'Commerce Agent', 'completed', commRes.executionTimeMs);
 
     // Construct final product
-    const skuMatch = (documents[0]?.rawText || '').match(/SKU[:\s]+([A-Z0-9\-\.]{4,20})/i) || (documents[0]?.rawText || '').match(/\b([6A-Z][0-9]{3,4}[A-Z0-9\-\.]{3,12})\b/);
+    const rawText = documents[0]?.rawText || '';
+    const skuMatch = rawText.match(/SKU[:\s]+([A-Z0-9\-\.]{4,20})/i) || rawText.match(/\b([6A-Z][0-9]{3,4}[A-Z0-9\-\.]{3,12})\b/);
     const sku = skuMatch ? skuMatch[1] : `SKU-${Math.floor(100000 + Math.random() * 900000)}`;
     const name = request.fileName ? request.fileName.replace(/\.[^/.]+$/, "").replace(/_/g, " ") : 'Industrial Extracted Equipment';
+
+    const mfrSpec = rawSpecs.find(s => /manufacturer|brand|make/i.test(s.key));
+    const mfrMatch = rawText.match(/(?:Manufacturer|Brand|Make)[:\s]+([^\n]+)/i);
+    const manufacturer = String(mfrSpec?.value || mfrMatch?.[1] || '').trim() || 'Industrial Dynamics Corp';
+
+    const catSpec = rawSpecs.find(s => /category|class/i.test(s.key));
+    const catMatch = rawText.match(/(?:Category|Class)[:\s]+([^\n]+)/i);
+    const category = String(catSpec?.value || catMatch?.[1] || '').trim() || 'Industrial Hardware & Automation';
 
     const finalProduct: Product = {
       id: `prod-${Date.now()}`,
       sku,
       name,
-      manufacturer: 'Industrial Dynamics Corp',
-      category: 'Industrial Hardware & Automation',
+      manufacturer,
+      category,
       subCategory: 'Extracted Industrial Equipment',
       description: documents[0]?.rawText?.slice(0, 300) || `Extracted specs for ${name}`,
       shortDescription: `Commerce-ready record for ${name} (SKU: ${sku}).`,

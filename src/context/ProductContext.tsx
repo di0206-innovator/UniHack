@@ -1,10 +1,11 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Product, ReviewStatus, ExtractionRequest, ProcessingStepState } from '@/types/product';
 import { AuditEvent, AuditAction } from '@/types/audit';
 import { SAMPLE_PRODUCTS } from '@/lib/data/sample-products';
 import { AuditTrailService } from '@/lib/audit/audit-service';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 
 type ViewMode = 'landing' | 'auth' | 'dashboard' | 'catalog' | 'upload' | 'workspace' | 'pipeline' | 'agent-monitor' | 'knowledge-graph' | 'review-queue' | 'rag-assistant';
 
@@ -47,6 +48,146 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const [activePipelineSteps, setActivePipelineSteps] = useState<ProcessingStepState[]>(initialSteps);
 
+  // Best-effort load from Supabase when configured and authenticated
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const client = supabase;
+    let cancelled = false;
+
+    const loadFromSupabase = async () => {
+      try {
+        const { data: { session } } = await client.auth.getSession();
+        if (!session?.user || cancelled) return;
+
+        const { data: productRows, error: prodErr } = await client
+          .from('products')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!prodErr && productRows && productRows.length > 0 && !cancelled) {
+          const mapped: Product[] = productRows.map((row: Record<string, unknown>) => ({
+            id: String(row.id),
+            sku: String(row.sku || ''),
+            name: String(row.name || ''),
+            manufacturer: String(row.manufacturer || ''),
+            category: String(row.category || ''),
+            shortDescription: String(row.short_description || ''),
+            description: String(row.description || ''),
+            reviewStatus: (row.review_status as ReviewStatus) || 'REVIEW_REQUIRED',
+            reviewerNotes: row.reviewer_notes ? String(row.reviewer_notes) : undefined,
+            reviewedAt: row.reviewed_at ? String(row.reviewed_at) : undefined,
+            reviewedBy: row.reviewed_by ? String(row.reviewed_by) : undefined,
+            scores: {
+              confidence: Number(row.confidence_score ?? 0),
+              completeness: Number(row.completeness_score ?? 0),
+              validationQuality: 0,
+              commerceReadiness: Number(row.commerce_readiness_score ?? 0),
+            },
+            specifications: [],
+            validationIssues: [],
+            commerceContent: { seoTitle: '', bulletPoints: [], searchKeywords: [], marketingSummary: '' },
+            sourceDocuments: [],
+            pipelineSteps: [],
+            tags: [],
+            createdAt: String(row.created_at || new Date().toISOString()),
+            updatedAt: String(row.updated_at || new Date().toISOString()),
+          }));
+          setProducts(mapped);
+          setSelectedProduct(mapped[0]);
+        }
+
+        const { data: auditRows, error: auditErr } = await client
+          .from('audit_events')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100);
+
+        if (!auditErr && auditRows && auditRows.length > 0 && !cancelled) {
+          const mappedLogs: AuditEvent[] = auditRows.map((row: Record<string, unknown>) => ({
+            id: String(row.id),
+            productId: String(row.product_id || ''),
+            productName: '',
+            productSku: '',
+            action: (row.action as AuditAction) || 'edit_attribute',
+            fieldKey: row.field_key ? String(row.field_key) : undefined,
+            previousValue: row.previous_value ? String(row.previous_value) : undefined,
+            newValue: row.new_value ? String(row.new_value) : undefined,
+            stewardName: String(row.actor || 'Data Steward'),
+            stewardId: '',
+            reason: row.reason ? String(row.reason) : '',
+            timestamp: String(row.created_at || new Date().toISOString()),
+          }));
+          setAuditLogs(mappedLogs);
+        }
+      } catch (err) {
+        console.warn('Supabase load skipped (schema may not be migrated yet):', err);
+      }
+    };
+
+    loadFromSupabase();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const persistProduct = async (product: Product) => {
+    if (!isSupabaseConfigured || !supabase) return;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) return;
+      await supabase.from('products').upsert({
+        id: product.id,
+        user_id: session.user.id,
+        sku: product.sku,
+        name: product.name,
+        manufacturer: product.manufacturer,
+        category: product.category,
+        short_description: product.shortDescription,
+        description: product.description,
+        review_status: product.reviewStatus,
+        reviewer_notes: product.reviewerNotes,
+        reviewed_at: product.reviewedAt,
+        reviewed_by: product.reviewedBy,
+        confidence_score: product.scores?.confidence ?? 0,
+        completeness_score: product.scores?.completeness ?? 0,
+        commerce_readiness_score: product.scores?.commerceReadiness ?? 0,
+        updated_at: new Date().toISOString(),
+      });
+    } catch (err) {
+      console.warn('Supabase product persist failed:', err);
+    }
+  };
+
+  const persistAuditEvent = async (event: AuditEvent) => {
+    if (!isSupabaseConfigured || !supabase) return;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) return;
+      await supabase.from('audit_events').insert({
+        product_id: event.productId,
+        action: event.action,
+        actor: event.stewardName,
+        field_key: event.fieldKey,
+        previous_value: event.previousValue,
+        new_value: event.newValue,
+        reason: event.reason,
+      });
+    } catch (err) {
+      console.warn('Supabase audit persist failed:', err);
+    }
+  };
+
+  const deleteProductFromDb = async (productId: string) => {
+    if (!isSupabaseConfigured || !supabase) return;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) return;
+      await supabase.from('products').delete().eq('id', productId);
+    } catch (err) {
+      console.warn('Supabase product delete failed:', err);
+    }
+  };
+
   const selectProduct = (productId: string) => {
     const found = products.find(p => p.id === productId);
     if (found) {
@@ -72,6 +213,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
       reason || 'Data Steward Manual Governance Action'
     );
     setAuditLogs(prev => [event, ...prev]);
+    void persistAuditEvent(event);
   };
 
   const updateReviewStatus = (productId: string, status: ReviewStatus, notes?: string) => {
@@ -87,6 +229,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (selectedProduct?.id === productId) {
           setSelectedProduct(updated);
         }
+        void persistProduct(updated);
         return updated;
       }
       return p;
@@ -187,6 +330,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     setProducts(prev => [resultProduct, ...prev]);
     setSelectedProduct(resultProduct);
+    void persistProduct(resultProduct);
     setIsProcessing(false);
 
     return resultProduct;
@@ -202,6 +346,7 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const deleteProduct = (productId: string) => {
     setProducts(prev => prev.filter(p => p.id !== productId));
+    void deleteProductFromDb(productId);
     if (selectedProduct?.id === productId) {
       const remaining = products.filter(p => p.id !== productId);
       setSelectedProduct(remaining.length > 0 ? remaining[0] : null);

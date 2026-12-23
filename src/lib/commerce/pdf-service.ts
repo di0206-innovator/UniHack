@@ -1,5 +1,29 @@
 import { Product } from '@/types/product';
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function openPrintWindow(htmlContent: string): boolean {
+  const printWindow = window.open('', '_blank');
+  if (!printWindow) {
+    console.warn('PDF export blocked: please allow popups for this site.');
+    return false;
+  }
+  printWindow.document.write(htmlContent);
+  printWindow.document.close();
+  printWindow.focus();
+  setTimeout(() => {
+    printWindow.print();
+  }, 300);
+  return true;
+}
+
 export interface RAGQueryResultPDF {
   query: string;
   synthesizedAnswer: string;
@@ -116,18 +140,18 @@ export class PDFExportService {
         </div>
 
         <div class="meta">
-          <strong>Generated Date:</strong> ${ragData.generatedAt} | 
-          <strong>Source Documents Searched:</strong> ${ragData.matchedProductsCount} Verified Catalog Products
+          <strong>Generated Date:</strong> ${escapeHtml(ragData.generatedAt)} | 
+          <strong>Source Documents Searched:</strong> ${escapeHtml(ragData.matchedProductsCount)} Verified Catalog Products
         </div>
 
         <div class="query-box">
           <span style="font-size: 11px; text-transform: uppercase; color: #b45309; display: block; margin-bottom: 4px;">USER NATURAL LANGUAGE SPEC QUERY:</span>
-          "${ragData.query}"
+          "${escapeHtml(ragData.query)}"
         </div>
 
         <div class="section-title">AI Synthesized Technical Response</div>
         <div class="answer-box">
-          ${ragData.synthesizedAnswer}
+          ${escapeHtml(ragData.synthesizedAnswer)}
         </div>
 
         ${ragData.evidenceQuotes.length > 0 ? `
@@ -144,9 +168,9 @@ export class PDFExportService {
             <tbody>
               ${ragData.evidenceQuotes.map(ev => `
                 <tr>
-                  <td><strong>${ev.sku}</strong></td>
-                  <td>${ev.productName}</td>
-                  <td>"${ev.quote}"</td>
+                  <td><strong>${escapeHtml(ev.sku)}</strong></td>
+                  <td>${escapeHtml(ev.productName)}</td>
+                  <td>"${escapeHtml(ev.quote)}"</td>
                   <td><span style="color: #059669; font-weight: 700;">${(ev.confidence * 100).toFixed(0)}%</span></td>
                 </tr>
               `).join('')}
@@ -162,15 +186,7 @@ export class PDFExportService {
     `;
 
     // Open print window / trigger HTML-to-PDF save
-    const printWindow = window.open('', '_blank');
-    if (printWindow) {
-      printWindow.document.write(htmlContent);
-      printWindow.document.close();
-      printWindow.focus();
-      setTimeout(() => {
-        printWindow.print();
-      }, 300);
-    }
+    return openPrintWindow(htmlContent);
   }
 
   /**
@@ -182,7 +198,7 @@ export class PDFExportService {
       <html>
       <head>
         <meta charset="utf-8" />
-        <title>Technical Datasheet - ${product.sku}</title>
+        <title>Technical Datasheet - ${escapeHtml(product.sku)}</title>
         <style>
           body {
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -222,12 +238,12 @@ export class PDFExportService {
       </head>
       <body>
         <div class="header">
-          <div class="sku">${product.sku}</div>
-          <div class="title">${product.name} (${product.manufacturer})</div>
-          <div style="font-size: 12px; color: #71717a; margin-top: 4px;">Category: ${product.category} | Readiness Score: ${product.scores.commerceReadiness}/100</div>
+          <div class="sku">${escapeHtml(product.sku)}</div>
+          <div class="title">${escapeHtml(product.name)} (${escapeHtml(product.manufacturer)})</div>
+          <div style="font-size: 12px; color: #71717a; margin-top: 4px;">Category: ${escapeHtml(product.category)} | Readiness Score: ${escapeHtml(product.scores.commerceReadiness)}/100</div>
         </div>
 
-        <p>${product.description || 'Verified industrial product twin extracted by 8-agent AI consensus pipeline.'}</p>
+        <p>${escapeHtml(product.description || 'Verified industrial product twin extracted by 8-agent AI consensus pipeline.')}</p>
 
         <h3>Extracted Specifications Matrix</h3>
         <table class="spec-grid">
@@ -243,11 +259,11 @@ export class PDFExportService {
           <tbody>
             ${product.specifications.map(s => `
               <tr>
-                <td><strong>${s.key}</strong></td>
-                <td>${Array.isArray(s.value) ? s.value.join(', ') : s.value}</td>
-                <td>${s.unit || '-'}</td>
-                <td><span style="color: ${s.status === 'valid' ? '#059669' : '#d97706'}; font-weight: 700;">${s.status.toUpperCase()}</span></td>
-                <td>${s.confidence?.sourceDocName || 'Datasheet'} (p. ${s.confidence?.pageNumber || 1})</td>
+                <td><strong>${escapeHtml(s.key)}</strong></td>
+                <td>${escapeHtml(Array.isArray(s.value) ? s.value.join(', ') : s.value)}</td>
+                <td>${escapeHtml(s.unit || '-')}</td>
+                <td><span style="color: ${s.status === 'valid' ? '#059669' : '#d97706'}; font-weight: 700;">${escapeHtml(s.status.toUpperCase())}</span></td>
+                <td>${escapeHtml(s.confidence?.sourceDocName || 'Datasheet')} (p. ${escapeHtml(s.confidence?.pageNumber || 1)})</td>
               </tr>
             `).join('')}
           </tbody>
@@ -256,14 +272,6 @@ export class PDFExportService {
       </html>
     `;
 
-    const printWindow = window.open('', '_blank');
-    if (printWindow) {
-      printWindow.document.write(htmlContent);
-      printWindow.document.close();
-      printWindow.focus();
-      setTimeout(() => {
-        printWindow.print();
-      }, 300);
-    }
+    return openPrintWindow(htmlContent);
   }
 }

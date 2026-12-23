@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS public.validation_issues (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     product_id UUID NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
     field_key TEXT NOT NULL,
-    issue_type font TEXT NOT NULL, -- CONFLICT, MISSING, ANOMALY
+    issue_type TEXT NOT NULL, -- CONFLICT, MISSING, ANOMALY
     severity TEXT DEFAULT 'MEDIUM', -- HIGH, MEDIUM, LOW
     message TEXT NOT NULL,
     evidence_quote TEXT,
@@ -103,28 +103,45 @@ ALTER TABLE public.validation_issues ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.knowledge_relationships ENABLE ROW LEVEL SECURITY;
 
--- Allow public read access to products & specifications for catalog explorer
-CREATE POLICY "Allow public read access to products" ON public.products FOR SELECT USING (true);
-CREATE POLICY "Allow authenticated full access to products" ON public.products FOR ALL USING (auth.role() = 'authenticated');
+-- Profiles: users can view and update only their own profile
+CREATE POLICY "Users can view own profile" ON public.profiles FOR SELECT USING (id = auth.uid());
+CREATE POLICY "Users can update own profile" ON public.profiles FOR UPDATE USING (id = auth.uid()) WITH CHECK (id = auth.uid());
 
-CREATE POLICY "Allow public read access to specifications" ON public.specifications FOR SELECT USING (true);
-CREATE POLICY "Allow authenticated full access to specifications" ON public.specifications FOR ALL USING (auth.role() = 'authenticated');
+-- Products: owner-scoped access
+CREATE POLICY "Users can manage own products" ON public.products
+  FOR ALL USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
 
-CREATE POLICY "Allow public read access to validation_issues" ON public.validation_issues FOR SELECT USING (true);
-CREATE POLICY "Allow authenticated full access to validation_issues" ON public.validation_issues FOR ALL USING (auth.role() = 'authenticated');
+-- Child tables: scoped to owners of the parent product
+CREATE POLICY "Users can manage own specifications" ON public.specifications
+  FOR ALL
+  USING (EXISTS (SELECT 1 FROM public.products p WHERE p.id = product_id AND p.user_id = auth.uid()))
+  WITH CHECK (EXISTS (SELECT 1 FROM public.products p WHERE p.id = product_id AND p.user_id = auth.uid()));
 
-CREATE POLICY "Allow public read access to audit_events" ON public.audit_events FOR SELECT USING (true);
-CREATE POLICY "Allow authenticated full access to audit_events" ON public.audit_events FOR ALL USING (auth.role() = 'authenticated');
+CREATE POLICY "Users can manage own validation_issues" ON public.validation_issues
+  FOR ALL
+  USING (EXISTS (SELECT 1 FROM public.products p WHERE p.id = product_id AND p.user_id = auth.uid()))
+  WITH CHECK (EXISTS (SELECT 1 FROM public.products p WHERE p.id = product_id AND p.user_id = auth.uid()));
 
-CREATE POLICY "Allow public read access to knowledge_relationships" ON public.knowledge_relationships FOR SELECT USING (true);
-CREATE POLICY "Allow authenticated full access to knowledge_relationships" ON public.knowledge_relationships FOR ALL USING (auth.role() = 'authenticated');
+CREATE POLICY "Users can manage own audit_events" ON public.audit_events
+  FOR ALL
+  USING (EXISTS (SELECT 1 FROM public.products p WHERE p.id = product_id AND p.user_id = auth.uid()))
+  WITH CHECK (EXISTS (SELECT 1 FROM public.products p WHERE p.id = product_id AND p.user_id = auth.uid()));
+
+CREATE POLICY "Users can manage own knowledge_relationships" ON public.knowledge_relationships
+  FOR ALL
+  USING (EXISTS (SELECT 1 FROM public.products p WHERE p.id = source_product_id AND p.user_id = auth.uid()))
+  WITH CHECK (EXISTS (SELECT 1 FROM public.products p WHERE p.id = source_product_id AND p.user_id = auth.uid()));
 
 -- ====================================================================
 -- AUTOMATIC USER PROFILE CREATION TRIGGER
 -- ====================================================================
 
 CREATE OR REPLACE FUNCTION public.handle_new_user()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
 BEGIN
   INSERT INTO public.profiles (id, full_name, email, avatar_url)
   VALUES (
@@ -132,10 +149,11 @@ BEGIN
     COALESCE(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
     new.email,
     new.raw_user_meta_data->>'avatar_url'
-  );
+  )
+  ON CONFLICT (id) DO NOTHING;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 CREATE OR REPLACE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useProductContext } from '@/context/ProductContext';
-import { RAGAgent, RAGAnswerResponse } from '@/lib/agents/rag-agent';
+import type { RAGAnswerResponse } from '@/lib/agents/rag-agent';
 import { PDFExportService } from '@/lib/commerce/pdf-service';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
@@ -40,8 +40,16 @@ export const RAGAssistantView: React.FC = () => {
     setIsSearching(true);
 
     try {
-      const response = await RAGAgent.queryCatalog(queryText, products);
-      setRagResult(response);
+      const res = await fetch('/api/rag', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: queryText, products })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'RAG query failed');
+      }
+      setRagResult(data as RAGAnswerResponse);
     } catch (error) {
       console.error('RAG Query Error:', error);
     } finally {
