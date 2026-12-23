@@ -1,4 +1,14 @@
-import { ExtractionRequest, ExtractionResult, Product } from '@/types/product';
+import { ExtractionRequest, ExtractionResult, Product, SourceDocument, SpecificationItem } from '@/types/product';
+
+interface RawGeminiSpec {
+  key?: string;
+  value?: string;
+  unit?: string;
+  category?: SpecificationItem['category'];
+  confidenceScore?: number;
+  reasoning?: string;
+  evidenceQuote?: string;
+}
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 export interface AIProvider {
@@ -95,7 +105,7 @@ export class MockAIProvider implements AIProvider {
         {
           id: `doc-${Date.now()}`,
           fileName: request.fileName || 'Uploaded_Source_Text.txt',
-          fileType: (request.fileType as any) || 'text',
+          fileType: (request.fileType as SourceDocument['fileType']) || 'text',
           fileSize: contentText.length,
           uploadedAt: new Date().toISOString(),
           extractedFieldCount: extractedSpecs.length,
@@ -210,14 +220,14 @@ Return a valid JSON object with the following fields:
 
       const parsed = JSON.parse(jsonMatch[0]);
 
-      const extractedSpecs = (parsed.specifications || []).map((s: any, idx: number) => ({
+      const extractedSpecs: SpecificationItem[] = (parsed.specifications || []).map((s: RawGeminiSpec, idx: number) => ({
         id: `spec-g-${idx}`,
         key: s.key || `Attribute ${idx + 1}`,
         value: s.value || 'N/A',
         unit: s.unit || undefined,
         category: s.category || 'general',
         confidence: {
-          level: s.confidenceScore > 0.85 ? 'high' : (s.confidenceScore > 0.6 ? 'medium' : 'low'),
+          level: (s.confidenceScore ?? 0.9) > 0.85 ? 'high' : ((s.confidenceScore ?? 0.9) > 0.6 ? 'medium' : 'low'),
           score: s.confidenceScore || 0.9,
           reasoning: s.reasoning || 'Extracted via Gemini AI model',
           evidenceQuote: s.evidenceQuote || undefined
@@ -239,7 +249,7 @@ Return a valid JSON object with the following fields:
           {
             id: `doc-${Date.now()}`,
             fileName: request.fileName || 'Source_Text.txt',
-            fileType: (request.fileType as any) || 'text',
+            fileType: (request.fileType as SourceDocument['fileType']) || 'text',
             uploadedAt: new Date().toISOString(),
             extractedFieldCount: extractedSpecs.length,
             contentSnippet: request.content?.slice(0, 250)
@@ -248,7 +258,7 @@ Return a valid JSON object with the following fields:
         validationIssues: [],
         scores: {
           completeness: Math.min(100, extractedSpecs.length * 15 + 30),
-          confidence: Math.round(extractedSpecs.reduce((acc: number, s: any) => acc + (s.confidence.score || 0.9), 0) / (extractedSpecs.length || 1) * 100),
+          confidence: Math.round(extractedSpecs.reduce((acc: number, s: SpecificationItem) => acc + (s.confidence.score || 0.9), 0) / (extractedSpecs.length || 1) * 100),
           validationQuality: 90,
           commerceReadiness: 85
         },
@@ -272,11 +282,12 @@ Return a valid JSON object with the following fields:
         modelUsed: 'Gemini 1.5 Flash',
         success: true
       };
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (process.env.NODE_ENV === 'production') {
         throw err;
       }
-      console.warn('Gemini extraction failed, using fallback mock provider:', err.message);
+      const message = err instanceof Error ? err.message : String(err);
+      console.warn('Gemini extraction failed, using fallback mock provider:', message);
       return new MockAIProvider().extractProductInfo(request);
     }
   }

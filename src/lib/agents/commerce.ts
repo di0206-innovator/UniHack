@@ -1,5 +1,5 @@
 import { AgentContext, AgentResult } from '@/types/agent';
-import { ProductIntelligenceScores, ReviewStatus } from '@/types/product';
+import { ReviewStatus } from '@/types/product';
 
 export class CommerceAgent {
   public static async execute(context: AgentContext): Promise<AgentResult> {

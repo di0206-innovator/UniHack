@@ -1,5 +1,5 @@
-import { ExtractionRequest, Product } from '@/types/product';
-import { AgentContext, AgentResult, AgentStepState } from '@/types/agent';
+import { ExtractionRequest, Product, SourceDocument, SourceChunk, SpecificationItem, ProductIntelligenceScores, ReviewStatus } from '@/types/product';
+import { AgentContext, AgentId, AgentResult, AgentStepState } from '@/types/agent';
 import { IngestionAgent } from './ingestion';
 import { ExtractionAgent } from './extraction';
 import { ValidationAgent } from './validation';
@@ -21,11 +21,11 @@ export class WorkflowOrchestrator {
     const taskId = `task-${Date.now()}`;
     const results: Record<string, AgentResult> = {};
 
-    let currentProduct: Partial<Product> = {};
-    let documents: any[] = [];
-    let chunks: any[] = [];
+    const currentProduct: Partial<Product> = {};
+    let documents: SourceDocument[] = [];
+    let chunks: SourceChunk[] = [];
 
-    const notifyStep = (agentId: any, name: string, status: any, durationMs?: number, currentTask?: string) => {
+    const notifyStep = (agentId: AgentId, name: string, status: AgentStepState['status'], durationMs?: number, currentTask?: string) => {
       if (onStepUpdate) {
         onStepUpdate({
           agentId,
@@ -105,7 +105,8 @@ export class WorkflowOrchestrator {
     // Stage 4: Enrichment Agent
     notifyStep('enrichment', 'Enrichment Agent', 'running', undefined, 'Inferring missing attributes');
     const enrichRes = await EnrichmentAgent.execute(ctx);
-    currentProduct.specifications = enrichRes.output.specifications;
+    const enrichOutput = enrichRes.output as { specifications: SpecificationItem[] };
+    currentProduct.specifications = enrichOutput.specifications;
     results['enrichment'] = enrichRes;
     notifyStep('enrichment', 'Enrichment Agent', 'completed', enrichRes.executionTimeMs);
 
@@ -160,8 +161,8 @@ export class WorkflowOrchestrator {
       sourceDocuments: documents,
       validationIssues: currentProduct.validationIssues || [],
       conflicts: currentProduct.conflicts || [],
-      scores: commRes.output.scores,
-      reviewStatus: commRes.output.reviewStatus,
+      scores: (commRes.output as { scores: ProductIntelligenceScores; reviewStatus: ReviewStatus }).scores,
+      reviewStatus: (commRes.output as { scores: ProductIntelligenceScores; reviewStatus: ReviewStatus }).reviewStatus,
       pipelineSteps: [
         { stepId: 'ingestion', label: '1. Ingestion Agent', status: 'completed', durationMs: 140 },
         { stepId: 'extraction', label: '2. Extraction Agent', status: 'completed', durationMs: 510 },

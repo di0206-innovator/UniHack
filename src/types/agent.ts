@@ -1,4 +1,4 @@
-import { Product, SourceDocument, SourceChunk, ValidationIssue, SpecificationItem } from './product';
+import { Product, SourceDocument, SourceChunk, ValidationIssue } from './product';
 
 export type AgentId = 
   | 'ingestion'
@@ -15,8 +15,8 @@ export interface AgentContext {
   product: Partial<Product>;
   documents: SourceDocument[];
   chunks: SourceChunk[];
-  previousResults: Record<string, any>;
-  options?: Record<string, any>;
+  previousResults: Record<string, unknown>;
+  options?: Record<string, unknown>;
 }
 
 export interface ConsensusCandidate {
@@ -33,7 +33,7 @@ export interface AgentResult {
   agentId: AgentId;
   agentName: string;
   status: 'success' | 'warning' | 'failed';
-  output: any;
+  output: unknown;
   confidence: number; // 0 to 1.0
   evidence: SourceChunk[];
   issues: ValidationIssue[];

@@ -64,14 +64,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <SettingsModal />
 
       {/* Sidebar */}
-      <aside className="w-64 flex-shrink-0 bg-white dark:bg-[#18181b] border-r-2 border-black dark:border-zinc-800 flex flex-col justify-between z-20 shadow-[4px_0px_0px_0px_#000000]">
+      <aside className="w-64 flex-shrink-0 bg-[#FAF9F6] dark:bg-[#18181b] border-r-2 border-black dark:border-zinc-700 flex flex-col justify-between z-20 shadow-[4px_0px_0px_0px_#000000]">
         <div>
           {/* Brand Header */}
-          <div className="p-4 border-b-2 border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+          <div className="p-4 border-b-2 border-black dark:border-zinc-700 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div 
                 onClick={() => setActiveView('landing')}
-                className="h-9 w-9 bg-amber-500 text-black border-2 border-black flex items-center justify-center cursor-pointer shadow-[2px_2px_0px_0px_#000000] font-black"
+                className="h-9 w-9 bg-[#FACC15] text-black border-2 border-black flex items-center justify-center cursor-pointer shadow-[2px_2px_0px_0px_#000000] font-black"
               >
                 <Cpu className="h-5 w-5 stroke-[2.5]" />
               </div>
@@ -83,7 +83,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   Forge AI
                 </div>
                 <div className="flex items-center gap-1 mt-0.5">
-                  <span className="text-[9px] font-mono font-black text-black bg-amber-500 border border-black px-1.5 py-0.2">
+                  <span className="text-[9px] font-mono font-black text-black bg-[#FACC15] border border-black px-1.5 py-0.2">
                     NEO-RAG V2.5
                   </span>
                 </div>
@@ -93,7 +93,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
           {/* Navigation Links */}
           <nav className="p-3 space-y-1 font-sans text-xs">
-            <div className="px-2 py-1 text-[10px] font-mono uppercase font-bold text-amber-500 tracking-wider">
+            <div className="px-2 py-1 text-[10px] font-mono uppercase font-bold text-zinc-600 dark:text-amber-400 tracking-wider">
               WORKSPACE NAVIGATION
             </div>
 
@@ -102,15 +102,15 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               onClick={() => setActiveView('rag-assistant')}
               className={`w-full flex items-center justify-between px-3 py-2 border-2 transition-all font-bold ${
                 activeView === 'rag-assistant'
-                  ? 'bg-amber-500 text-black border-black shadow-[3px_3px_0px_0px_#000000]'
-                  : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border-zinc-300 dark:border-zinc-800 hover:border-amber-500'
+                  ? 'bg-[#FACC15] text-black border-black shadow-[3px_3px_0px_0px_#000000]'
+                  : 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border-zinc-300 dark:border-zinc-800 hover:border-black dark:hover:border-[#FACC15]'
               }`}
             >
               <div className="flex items-center gap-2.5">
                 <Sparkles className={`h-4 w-4 ${activeView === 'rag-assistant' ? 'text-black fill-black' : 'text-amber-500'}`} />
                 <span className="font-mono text-xs">RAG AI Assistant</span>
               </div>
-              <span className="text-[9px] font-mono font-black uppercase px-1 bg-black text-amber-400">
+              <span className="text-[9px] font-mono font-black uppercase px-1 bg-black text-[#FACC15]">
                 PDF
               </span>
             </button>
@@ -119,8 +119,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               onClick={() => setActiveView('dashboard')}
               className={`w-full flex items-center justify-between px-3 py-2 border-2 transition-all font-bold ${
                 activeView === 'dashboard'
-                  ? 'bg-amber-500 text-black border-black shadow-[3px_3px_0px_0px_#000000]'
-                  : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border-zinc-300 dark:border-zinc-800 hover:border-amber-500'
+                  ? 'bg-[#FACC15] text-black border-black shadow-[3px_3px_0px_0px_#000000]'
+                  : 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border-zinc-300 dark:border-zinc-800 hover:border-black dark:hover:border-[#FACC15]'
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -133,8 +133,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               onClick={() => setActiveView('catalog')}
               className={`w-full flex items-center justify-between px-3 py-2 border-2 transition-all font-bold ${
                 activeView === 'catalog'
-                  ? 'bg-amber-500 text-black border-black shadow-[3px_3px_0px_0px_#000000]'
-                  : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border-zinc-300 dark:border-zinc-800 hover:border-amber-500'
+                  ? 'bg-[#FACC15] text-black border-black shadow-[3px_3px_0px_0px_#000000]'
+                  : 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border-zinc-300 dark:border-zinc-800 hover:border-black dark:hover:border-[#FACC15]'
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -186,8 +186,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               onClick={() => setActiveView('pipeline')}
               className={`w-full flex items-center justify-between px-3 py-2 border-2 transition-all font-bold ${
                 activeView === 'pipeline'
-                  ? 'bg-amber-500 text-black border-black shadow-[3px_3px_0px_0px_#000000]'
-                  : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border-zinc-300 dark:border-zinc-800 hover:border-amber-500'
+                  ? 'bg-[#FACC15] text-black border-black shadow-[3px_3px_0px_0px_#000000]'
+                  : 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border-zinc-300 dark:border-zinc-800 hover:border-black dark:hover:border-[#FACC15]'
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -202,8 +202,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               className={`w-full flex items-center justify-between px-3 py-2 border-2 transition-all font-bold ${
                 !selectedProduct ? 'opacity-40 cursor-not-allowed text-zinc-500' :
                 activeView === 'workspace'
-                  ? 'bg-amber-500 text-black border-black shadow-[3px_3px_0px_0px_#000000]'
-                  : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border-zinc-300 dark:border-zinc-800 hover:border-amber-500'
+                  ? 'bg-[#FACC15] text-black border-black shadow-[3px_3px_0px_0px_#000000]'
+                  : 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border-zinc-300 dark:border-zinc-800 hover:border-black dark:hover:border-[#FACC15]'
               }`}
             >
               <div className="flex items-center gap-2.5 truncate">
@@ -216,8 +216,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               onClick={() => setActiveView('agent-monitor')}
               className={`w-full flex items-center justify-between px-3 py-2 border-2 transition-all font-bold ${
                 activeView === 'agent-monitor'
-                  ? 'bg-amber-500 text-black border-black shadow-[3px_3px_0px_0px_#000000]'
-                  : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border-zinc-300 dark:border-zinc-800 hover:border-amber-500'
+                  ? 'bg-[#FACC15] text-black border-black shadow-[3px_3px_0px_0px_#000000]'
+                  : 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-200 border-zinc-300 dark:border-zinc-800 hover:border-black dark:hover:border-[#FACC15]'
               }`}
             >
               <div className="flex items-center gap-2.5">
@@ -304,7 +304,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Main Content Workspace Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Header */}
-        <header className="h-14 border-b-2 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181b] flex items-center justify-between px-6 z-10">
+        <header className="h-14 border-b-2 border-black dark:border-zinc-700 bg-[#FAF9F6] dark:bg-[#18181b] flex items-center justify-between px-6 z-10">
           <div className="flex items-center gap-4 flex-1 max-w-xl">
             <div className="relative w-full">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-amber-500" />

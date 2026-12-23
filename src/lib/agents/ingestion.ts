@@ -42,7 +42,7 @@ export class IngestionAgent {
     const doc: SourceDocument = {
       id: docId,
       fileName,
-      fileType: (request.fileType as any) || (request.sourceType === 'url' ? 'url' : 'text'),
+      fileType: (request.fileType as SourceDocument['fileType']) || (request.sourceType === 'url' ? 'url' : 'text'),
       fileSize: rawText.length,
       uploadedAt: new Date().toISOString(),
       extractedFieldCount: 0,

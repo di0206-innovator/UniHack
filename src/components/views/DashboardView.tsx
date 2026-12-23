@@ -91,24 +91,24 @@ export const DashboardView: React.FC = () => {
 
       {/* Secondary KPI Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="space-y-1 p-4 neo-brutal-card">
-          <span className="text-[11px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Avg Field Confidence</span>
-          <div className="text-xl font-bold font-mono text-amber-400">{metrics.avgConfidence}%</div>
+        <Card className="space-y-1 p-4">
+          <span className="text-[10px] font-pixel text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">Avg Field Confidence</span>
+          <div className="text-xl font-bold font-mono text-[#92400E] dark:text-amber-400">{metrics.avgConfidence}%</div>
         </Card>
 
-        <Card className="space-y-1 p-4 neo-brutal-card">
-          <span className="text-[11px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Avg Catalog Completeness</span>
-          <div className="text-xl font-bold font-mono text-emerald-400">{metrics.avgCompleteness}%</div>
+        <Card className="space-y-1 p-4">
+          <span className="text-[10px] font-pixel text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">Avg Catalog Completeness</span>
+          <div className="text-xl font-bold font-mono text-[#065F46] dark:text-emerald-400">{metrics.avgCompleteness}%</div>
         </Card>
 
-        <Card className="space-y-1 p-4 neo-brutal-card">
-          <span className="text-[11px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Avg Processing Latency</span>
-          <div className="text-xl font-bold font-mono text-amber-400">1.44s</div>
+        <Card className="space-y-1 p-4">
+          <span className="text-[10px] font-pixel text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">Avg Processing Latency</span>
+          <div className="text-xl font-bold font-mono text-[#92400E] dark:text-amber-400">1.44s</div>
         </Card>
 
-        <Card className="space-y-1 p-4 neo-brutal-card">
-          <span className="text-[11px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Ingested Documents</span>
-          <div className="text-xl font-bold font-mono text-emerald-400">{metrics.totalDocumentsProcessed} Files</div>
+        <Card className="space-y-1 p-4">
+          <span className="text-[10px] font-pixel text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">Ingested Documents</span>
+          <div className="text-xl font-bold font-mono text-[#065F46] dark:text-emerald-400">{metrics.totalDocumentsProcessed} Files</div>
         </Card>
       </div>
 
@@ -117,21 +117,21 @@ export const DashboardView: React.FC = () => {
         <Card 
           hoverable 
           onClick={() => setActiveView('rag-assistant')}
-          className="p-6 space-y-3 neo-brutal-card-amber"
+          className="p-6 space-y-3 bg-[#FEF9C3] dark:bg-[#1c1508] border-2 border-black dark:border-amber-500"
         >
-          <div className="flex items-center justify-between border-b border-amber-500/40 pb-2">
-            <span className="text-[10px] font-mono font-bold uppercase text-black bg-amber-500 px-2 py-0.5">
+          <div className="flex items-center justify-between border-b-2 border-dashed border-black/20 dark:border-amber-500/40 pb-2">
+            <span className="text-[10px] font-pixel uppercase text-black bg-[#FDE047] border-2 border-black shadow-[2px_2px_0px_0px_#000000] px-2 py-0.5">
               FEATURED RAG MODULE
             </span>
-            <Sparkles className="h-5 w-5 text-amber-400 fill-amber-400" />
+            <Sparkles className="h-5 w-5 text-[#92400E] dark:text-amber-400 fill-amber-400" />
           </div>
-          <h3 className="font-bold font-mono text-base text-zinc-100 light:text-zinc-900 uppercase">
+          <h3 className="font-pixel text-sm text-zinc-950 dark:text-zinc-100 uppercase">
             RAG AI Assistant & PDF Export
           </h3>
-          <p className="text-xs text-zinc-300 light:text-zinc-700 font-sans leading-relaxed font-medium">
+          <p className="text-base text-zinc-800 dark:text-zinc-300 font-hand font-semibold leading-snug">
             Natural language technical spec queries across company raw files with 1-click PDF dossier downloads.
           </p>
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-amber-400 pt-2">
+          <div className="flex items-center gap-2 text-[10px] font-pixel uppercase text-[#92400E] dark:text-amber-400 pt-2">
             <span>Launch RAG Assistant</span>
             <ArrowRight className="h-4 w-4" />
           </div>
@@ -140,21 +140,21 @@ export const DashboardView: React.FC = () => {
         <Card 
           hoverable 
           onClick={() => setActiveView('upload')}
-          className="p-6 space-y-3 neo-brutal-card"
+          className="p-6 space-y-3"
         >
-          <div className="flex items-center justify-between border-b border-zinc-800 light:border-black pb-2">
-            <span className="text-[10px] font-mono font-bold uppercase text-emerald-300 bg-emerald-950 px-2 py-0.5 border border-emerald-500">
+          <div className="flex items-center justify-between border-b-2 border-dashed border-black/20 dark:border-zinc-700 pb-2">
+            <span className="text-[10px] font-pixel uppercase text-[#14532D] dark:text-emerald-300 bg-[#DCFCE7] dark:bg-emerald-950 px-2 py-0.5 border-2 border-black dark:border-emerald-500 shadow-[2px_2px_0px_0px_#000000]">
               DOCUMENT INGESTION
             </span>
-            <UploadCloud className="h-5 w-5 text-emerald-400" />
+            <UploadCloud className="h-5 w-5 text-[#065F46] dark:text-emerald-400" />
           </div>
-          <h3 className="font-bold font-mono text-base text-zinc-100 light:text-zinc-900 uppercase">
+          <h3 className="font-pixel text-sm text-zinc-950 dark:text-zinc-100 uppercase">
             Datasheet & PDF Ingestion Center
           </h3>
-          <p className="text-xs text-zinc-300 light:text-zinc-700 font-sans leading-relaxed font-medium">
+          <p className="text-base text-zinc-700 dark:text-zinc-300 font-hand font-semibold leading-snug">
             Drop manufacturer PDFs, spreadsheets, or catalog feeds into the 8-agent extraction pipeline.
           </p>
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-emerald-400 pt-2">
+          <div className="flex items-center gap-2 text-[10px] font-pixel uppercase text-[#065F46] dark:text-emerald-400 pt-2">
             <span>Open Ingestion Center</span>
             <ArrowRight className="h-4 w-4" />
           </div>
@@ -163,21 +163,21 @@ export const DashboardView: React.FC = () => {
         <Card 
           hoverable 
           onClick={() => setActiveView('review-queue')}
-          className="p-6 space-y-3 neo-brutal-card"
+          className="p-6 space-y-3"
         >
-          <div className="flex items-center justify-between border-b border-zinc-800 light:border-black pb-2">
-            <span className="text-[10px] font-mono font-bold uppercase text-rose-300 bg-rose-950 px-2 py-0.5 border border-rose-500">
+          <div className="flex items-center justify-between border-b-2 border-dashed border-black/20 dark:border-zinc-700 pb-2">
+            <span className="text-[10px] font-pixel uppercase text-[#881337] dark:text-rose-300 bg-[#FECDD3] dark:bg-rose-950 px-2 py-0.5 border-2 border-black dark:border-rose-500 shadow-[2px_2px_0px_0px_#000000]">
               HUMAN IN THE LOOP
             </span>
-            <UserCheck className="h-5 w-5 text-rose-400" />
+            <UserCheck className="h-5 w-5 text-[#9F1239] dark:text-rose-400" />
           </div>
-          <h3 className="font-bold font-mono text-base text-zinc-100 light:text-zinc-900 uppercase">
+          <h3 className="font-pixel text-sm text-zinc-950 dark:text-zinc-100 uppercase">
             Human Verification Queue
           </h3>
-          <p className="text-xs text-zinc-300 light:text-zinc-700 font-sans leading-relaxed font-medium">
+          <p className="text-base text-zinc-700 dark:text-zinc-300 font-hand font-semibold leading-snug">
             Review low-confidence specs and multi-source supplier conflicts with side-by-side evidence quotes.
           </p>
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-rose-400 pt-2">
+          <div className="flex items-center gap-2 text-[10px] font-pixel uppercase text-[#9F1239] dark:text-rose-400 pt-2">
             <span>Review Pending Records</span>
             <ArrowRight className="h-4 w-4" />
           </div>

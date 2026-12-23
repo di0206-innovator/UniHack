@@ -19,16 +19,18 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   actions
 }) => {
   return (
-    <div className="neo-brutal-card flex flex-col md:flex-row md:items-center justify-between gap-4 p-6">
+    <div className="bg-white dark:bg-[#18181b] border-2 border-black dark:border-zinc-700 shadow-[4px_4px_0px_0px_#000000] flex flex-col md:flex-row md:items-center justify-between gap-4 p-6">
       <div>
-        <div className="flex items-center gap-2 text-amber-500 font-mono text-xs font-black uppercase tracking-wider mb-1.5">
-          <div className="p-1 bg-amber-500 text-black border border-black font-black">
+        <div className="flex items-center gap-2 text-[#92400E] dark:text-amber-400 font-pixel text-[10px] uppercase tracking-wider mb-2">
+          <div className="p-1.5 bg-[#FDE047] text-black border-2 border-black shadow-[2px_2px_0px_0px_#000000]">
             <Icon className="h-4 w-4 stroke-[2.5]" />
           </div>
-          <span>{category}</span>
+          <span className="bg-[#FEF08A] dark:bg-amber-950/70 text-[#713F12] dark:text-amber-300 border border-black/30 dark:border-amber-500/40 px-2 py-0.5">
+            {category}
+          </span>
         </div>
-        <h1 className="text-2xl font-black font-mono uppercase tracking-tight text-zinc-100 light:text-zinc-900">{title}</h1>
-        <p className="text-xs font-sans font-medium text-zinc-300 light:text-zinc-700 mt-1 max-w-2xl leading-relaxed">{subtitle}</p>
+        <h1 className="text-xl md:text-2xl font-pixel uppercase tracking-tight text-zinc-950 dark:text-zinc-100">{title}</h1>
+        <p className="text-base font-hand font-semibold text-zinc-700 dark:text-zinc-300 mt-1 max-w-2xl leading-snug">{subtitle}</p>
       </div>
 
       {actions && (

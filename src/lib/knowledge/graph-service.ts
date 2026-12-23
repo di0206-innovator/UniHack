@@ -1,5 +1,5 @@
 import { Product } from '@/types/product';
-import { KnowledgeNode, KnowledgeEdge, ProductGraphData, RelationshipType } from '@/types/knowledge';
+import { KnowledgeNode, KnowledgeEdge, ProductGraphData } from '@/types/knowledge';
 
 export class KnowledgeGraphService {
   /**

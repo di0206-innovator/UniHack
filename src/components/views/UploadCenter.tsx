@@ -73,49 +73,49 @@ export const UploadCenter: React.FC = () => {
       {/* Main Container */}
       <Card className="space-y-6">
         {/* Source Mode Tabs */}
-        <div className="flex border-b border-slate-800/80 pb-4 gap-3 overflow-x-auto font-mono text-xs">
+        <div className="flex border-b-2 border-dashed border-black/20 dark:border-zinc-700 pb-4 gap-3 overflow-x-auto font-pixel text-[10px]">
           <button
             onClick={() => setActiveTab('file')}
-            className={`px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-all ${
+            className={`px-4 py-2.5 border-2 border-black dark:border-zinc-600 uppercase flex items-center gap-2 transition-all ${
               activeTab === 'file'
-                ? 'neu-btn-pressed text-cyan-400 border-cyan-500/40'
-                : 'neu-btn text-slate-400 hover:text-slate-200'
+                ? 'bg-[#FDE047] text-black shadow-[2px_2px_0px_0px_#000000]'
+                : 'bg-[#F4F2EA] dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 shadow-[3px_3px_0px_0px_#000000]'
             }`}
           >
-            <UploadCloud className="h-4 w-4 text-cyan-400" /> Document Dropzone
+            <UploadCloud className="h-4 w-4" /> Document Dropzone
           </button>
 
           <button
             onClick={() => setActiveTab('text')}
-            className={`px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-all ${
+            className={`px-4 py-2.5 border-2 border-black dark:border-zinc-600 uppercase flex items-center gap-2 transition-all ${
               activeTab === 'text'
-                ? 'neu-btn-pressed text-cyan-400 border-cyan-500/40'
-                : 'neu-btn text-slate-400 hover:text-slate-200'
+                ? 'bg-[#FDE047] text-black shadow-[2px_2px_0px_0px_#000000]'
+                : 'bg-[#F4F2EA] dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 shadow-[3px_3px_0px_0px_#000000]'
             }`}
           >
-            <FileText className="h-4 w-4 text-emerald-400" /> Raw Spec Snippet
+            <FileText className="h-4 w-4" /> Raw Spec Snippet
           </button>
 
           <button
             onClick={() => setActiveTab('url')}
-            className={`px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-all ${
+            className={`px-4 py-2.5 border-2 border-black dark:border-zinc-600 uppercase flex items-center gap-2 transition-all ${
               activeTab === 'url'
-                ? 'neu-btn-pressed text-cyan-400 border-cyan-500/40'
-                : 'neu-btn text-slate-400 hover:text-slate-200'
+                ? 'bg-[#FDE047] text-black shadow-[2px_2px_0px_0px_#000000]'
+                : 'bg-[#F4F2EA] dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 shadow-[3px_3px_0px_0px_#000000]'
             }`}
           >
-            <Globe className="h-4 w-4 text-purple-400" /> Scrape Catalog URL
+            <Globe className="h-4 w-4" /> Scrape Catalog URL
           </button>
 
           <button
             onClick={() => setActiveTab('sample')}
-            className={`px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-all ${
+            className={`px-4 py-2.5 border-2 border-black dark:border-zinc-600 uppercase flex items-center gap-2 transition-all ${
               activeTab === 'sample'
-                ? 'neu-btn-pressed text-amber-300 border-amber-500/40'
-                : 'neu-btn text-slate-400 hover:text-slate-200'
+                ? 'bg-[#FDE047] text-black shadow-[2px_2px_0px_0px_#000000]'
+                : 'bg-[#F4F2EA] dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 shadow-[3px_3px_0px_0px_#000000]'
             }`}
           >
-            <Database className="h-4 w-4 text-amber-400" /> Pre-built Industrial Benchmarks
+            <Database className="h-4 w-4" /> Pre-built Industrial Benchmarks
           </button>
         </div>
 
@@ -129,20 +129,22 @@ export const UploadCenter: React.FC = () => {
               setDragOver(false);
               if (e.dataTransfer.files?.[0]) handleFileUpload(e.dataTransfer.files[0]);
             }}
-            className={`neu-sunken p-10 rounded-2xl text-center border transition-all space-y-4 ${
-              dragOver ? 'border-cyan-500 bg-cyan-950/20' : 'border-slate-800'
+            className={`p-10 text-center border-2 border-dashed transition-all space-y-4 ${
+              dragOver
+                ? 'border-black dark:border-amber-400 bg-[#FEF9C3] dark:bg-amber-950/30'
+                : 'border-black/40 dark:border-zinc-600 bg-[#F4F2EA] dark:bg-[#09090b]'
             }`}
           >
-            <div className="h-16 w-16 mx-auto rounded-2xl neu-btn flex items-center justify-center text-cyan-400">
+            <div className="h-16 w-16 mx-auto bg-[#FDE047] border-2 border-black shadow-[3px_3px_0px_0px_#000000] flex items-center justify-center text-black">
               <UploadCloud className="h-8 w-8" />
             </div>
 
             <div>
-              <h3 className="font-bold text-slate-200 text-base">Drag & Drop Technical PDF / CSV Datasheet</h3>
-              <p className="text-xs text-slate-400 mt-1">Supports PDF technical manuals, CSV catalog feeds, XLSX spec sheets, or JSON files</p>
+              <h3 className="font-pixel text-sm uppercase text-zinc-950 dark:text-zinc-100">Drag & Drop Technical PDF / CSV Datasheet</h3>
+              <p className="text-base font-hand font-semibold text-zinc-700 dark:text-zinc-300 mt-1">Supports PDF technical manuals, CSV catalog feeds, XLSX spec sheets, or JSON files</p>
             </div>
 
-            <label className="inline-block neu-btn-primary text-white font-semibold text-xs px-5 py-2.5 rounded-xl cursor-pointer shadow-md">
+            <label className="inline-block bg-[#FDE047] hover:bg-[#FACC15] text-black font-pixel text-[11px] uppercase border-2 border-black shadow-[3px_3px_0px_0px_#000000] px-5 py-2.5 cursor-pointer transition-all hover:-translate-x-0.5 hover:-translate-y-0.5">
               <span>Browse Files on Device</span>
               <input
                 type="file"
@@ -158,31 +160,31 @@ export const UploadCenter: React.FC = () => {
         {activeTab === 'text' && (
           <form onSubmit={handleTextSubmit} className="space-y-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Document Identifier / File Name</label>
+              <label className="text-[10px] font-pixel uppercase text-zinc-700 dark:text-zinc-300">Document Identifier / File Name</label>
               <input
                 type="text"
                 placeholder="e.g. Siemens_S7_1500_Datasheet_Snippet.txt"
                 value={fileName}
                 onChange={(e) => setFileName(e.target.value)}
-                className="w-full neu-sunken rounded-xl px-4 py-2 text-xs text-slate-200 focus:outline-none"
+                className="w-full neo-brutal-input px-4 py-2 text-xs font-mono"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Paste Unstructured Product Specification Text</label>
+              <label className="text-[10px] font-pixel uppercase text-zinc-700 dark:text-zinc-300">Paste Unstructured Product Specification Text</label>
               <textarea
                 rows={6}
                 placeholder="Paste product specifications, OCR scans, or manual catalog entries here..."
                 value={rawText}
                 onChange={(e) => setRawText(e.target.value)}
-                className="w-full neu-sunken rounded-xl p-4 text-xs font-mono text-cyan-300 focus:outline-none leading-relaxed"
+                className="w-full neo-brutal-input p-4 text-xs font-mono leading-relaxed"
               />
             </div>
 
             <button
               type="submit"
               disabled={isProcessing || !rawText.trim()}
-              className="neu-btn-primary text-white font-semibold text-xs px-6 py-2.5 rounded-xl flex items-center gap-2 shadow-md disabled:opacity-40"
+              className="bg-[#FDE047] hover:bg-[#FACC15] text-black font-pixel text-[11px] uppercase border-2 border-black shadow-[3px_3px_0px_0px_#000000] px-6 py-2.5 flex items-center gap-2 transition-all disabled:opacity-40"
             >
               <Zap className="h-4 w-4" />
               <span>Run 8-Agent Processing Pipeline</span>
@@ -194,19 +196,19 @@ export const UploadCenter: React.FC = () => {
         {activeTab === 'url' && (
           <form onSubmit={handleUrlSubmit} className="space-y-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Product Web Page / Catalog URL</label>
-              <div className="flex gap-2">
+              <label className="text-[10px] font-pixel uppercase text-zinc-700 dark:text-zinc-300">Product Web Page / Catalog URL</label>
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="url"
                   placeholder="https://mall.industry.siemens.com/product?sku=6ES7515-2AM02-0AB0"
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
-                  className="flex-1 neu-sunken rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none"
+                  className="flex-1 neo-brutal-input px-4 py-2.5 text-xs font-mono"
                 />
                 <button
                   type="submit"
                   disabled={isProcessing || !urlInput.trim()}
-                  className="neu-btn-primary text-white font-semibold text-xs px-5 py-2.5 rounded-xl flex items-center gap-1.5 shadow-md disabled:opacity-40"
+                  className="bg-[#FDE047] hover:bg-[#FACC15] text-black font-pixel text-[11px] uppercase border-2 border-black shadow-[3px_3px_0px_0px_#000000] px-5 py-2.5 flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
                 >
                   <Globe className="h-4 w-4" /> Scrape & Process
                 </button>
@@ -222,19 +224,19 @@ export const UploadCenter: React.FC = () => {
               <div
                 key={prod.id}
                 onClick={() => loadSampleProduct(prod.id)}
-                className="neu-flat p-4 rounded-xl cursor-pointer hover:border-cyan-500/40 transition-all space-y-2 group"
+                className="bg-[#FAF9F5] dark:bg-[#09090b] border-2 border-black dark:border-zinc-700 shadow-[3px_3px_0px_0px_#000000] p-4 cursor-pointer hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_0px_#000000] hover:border-[#FDE047] dark:hover:border-amber-400 transition-all space-y-2 group"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-cyan-400 font-semibold bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/30">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs text-black bg-[#FEF08A] dark:bg-amber-950/80 dark:text-amber-300 font-bold px-2 py-0.5 border-2 border-black dark:border-amber-500 shadow-[2px_2px_0px_0px_#000000]">
                     {prod.sku}
                   </span>
-                  <span className="text-[10px] text-slate-400 font-mono">{prod.category}</span>
+                  <span className="text-[10px] text-zinc-600 dark:text-zinc-400 font-pixel uppercase">{prod.category}</span>
                 </div>
 
-                <h4 className="font-bold text-slate-200 text-sm group-hover:text-cyan-300 transition-colors">{prod.name}</h4>
-                <p className="text-xs text-slate-400 line-clamp-2">{prod.shortDescription || prod.description}</p>
+                <h4 className="font-pixel text-xs uppercase text-zinc-950 dark:text-zinc-100 group-hover:text-[#92400E] dark:group-hover:text-amber-300 transition-colors">{prod.name}</h4>
+                <p className="text-sm font-hand font-semibold text-zinc-700 dark:text-zinc-300 line-clamp-2">{prod.shortDescription || prod.description}</p>
 
-                <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-cyan-400 font-medium">
+                <div className="pt-2 border-t-2 border-dashed border-black/20 dark:border-zinc-700 flex items-center justify-between text-[10px] font-pixel uppercase text-[#92400E] dark:text-amber-400">
                   <span>Inspect Pre-extracted Dataset</span>
                   <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
